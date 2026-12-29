@@ -1,12 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teste de envio</title>
+    <title>Teste de envio - Manifesta</title>
 </head>
 <body>
-    <h1>Teste</h1>
+    <h1>Manifesta - Teste</h1>
 
     <form id="emailForm">
         <label for="recipient">Para:</label>
@@ -17,7 +18,7 @@
             required
         >
 
-        <button type="submit">Enviar e-mail</button>
+        <button type="submit">Abrir Gmail</button>
     </form>
 
     <script>
@@ -30,14 +31,16 @@
                     .getElementById("recipient")
                     .value.trim();
 
-                const subject = "Teste";
-                const body = "teste";
+                const params = new URLSearchParams({
+                    view: "cm",
+                    fs: "1",
+                    to: recipient,
+                    su: "Teste Manifesta",
+                    body: "teste"
+                });
 
-                const mailto = "mailto:" + encodeURIComponent(recipient)
-                    + "?subject=" + encodeURIComponent(subject)
-                    + "&body=" + encodeURIComponent(body);
-
-                window.location.href = mailto;
+                window.location.href =
+                    "https://mail.google.com/mail/?" + params.toString();
             }
         );
     </script>
