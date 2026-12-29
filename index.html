@@ -1,48 +1,67 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teste de envio - Manifesta</title>
+    <title>Teste de envio</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { font-family: system-ui, sans-serif; max-width: 26rem; margin: 2rem auto; padding: 0 1rem; }
+        input, button, .botao {
+            display: block; box-sizing: border-box; width: 100%;
+            margin: .5rem 0 1rem; padding: .8rem; font: inherit; text-align: center;
+        }
+        input { text-align: left; }
+    </style>
 </head>
 <body>
-    <h1>Manifesta - Teste</h1>
+    <h1>Teste</h1>
 
     <form id="emailForm">
         <label for="recipient">Para:</label>
-        <input
-            type="email"
-            id="recipient"
-            placeholder="destinatario@exemplo.com"
-            required
-        >
+        <input type="email" id="recipient" placeholder="destinatario@exemplo.com" required>
 
-        <button type="submit">Abrir Gmail</button>
+        <button type="submit" value="app">Abrir meu app de e-mail</button>
+        <button type="submit" value="gmail">Abrir Gmail no navegador (computador)</button>
+        <button type="submit" value="copiar">Copiar mensagem</button>
     </form>
 
+    <p id="status" role="status"></p>
+
     <script>
-        document.getElementById("emailForm").addEventListener(
-            "submit",
-            function(event) {
-                event.preventDefault();
+        const assunto = "Teste";
+        const corpo = "Olá,\n\nteste";
 
-                const recipient = document
-                    .getElementById("recipient")
-                    .value.trim();
+        document.getElementById("emailForm").addEventListener("submit", function (event) {
+            event.preventDefault();
 
-                const params = new URLSearchParams({
-                    view: "cm",
-                    fs: "1",
-                    to: recipient,
-                    su: "Teste Manifesta",
-                    body: "teste"
-                });
+            const para = document.getElementById("recipient").value.trim();
+            const status = document.getElementById("status");
+            const acao = event.submitter ? event.submitter.value : "app";
+            const su = encodeURIComponent(assunto);
+            const body = encodeURIComponent(corpo.replace(/\n/g, "\r\n"));
 
+            if (acao === "app") {
                 window.location.href =
-                    "https://mail.google.com/mail/?" + params.toString();
+                    "mailto:" + encodeURIComponent(para).replace("%40", "@") +
+                    "?subject=" + su + "&body=" + body;
+                status.textContent = "Se nada abriu, use o botão de copiar.";
+            } else if (acao === "gmail") {
+                window.open(
+                    "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+                    encodeURIComponent(para) + "&su=" + su + "&body=" + body,
+                    "_blank"
+                );
+            } else {
+                const texto = "Para: " + para + "\nAssunto: " + assunto + "\n\n" + corpo;
+                // A cópia só funciona em páginas https (ou localhost)
+                Promise.resolve()
+                    .then(() => navigator.clipboard.writeText(texto))
+                    .then(() => status.textContent = "Mensagem copiada. Cole no seu e-mail.")
+                    .catch(() => status.textContent = texto);
+                status.style.whiteSpace = "pre-wrap";
             }
-        );
+        });
     </script>
 </body>
 </html>
